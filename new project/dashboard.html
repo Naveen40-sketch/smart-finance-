@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Smart Personal Finance System</title>
+  <meta name="description" content="Manage your financial transactions, category budgets, cash flow reports, and personal finance metrics.">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- SheetJS (Excel Export) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-dashboard">
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-wallet"></i>
+          <span>FinancePulse</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Overview</span>
+        </div>
+        <div class="nav-item" data-tab="transactions">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Transactions</span>
+        </div>
+        <div class="nav-item" data-tab="budget">
+          <i class="fa-solid fa-piggy-bank"></i>
+          <span>Budget Planner</span>
+        </div>
+        <div class="nav-item" data-tab="reports">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Reports & Analytics</span>
+        </div>
+        <div class="nav-item" data-tab="profile">
+          <i class="fa-solid fa-user-gear"></i>
+          <span>Profile & Settings</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-secondary btn-full btn-sm">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <button id="mobileToggleBtn" class="mobile-toggle-btn" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-title-box">
+            <h2>Financial Workspace</h2>
+            <p>Welcome back, <span class="user-name-display">Alex Johnson</span></p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Dark/Light Theme">
+            <i class="fa-solid fa-sun"></i>
+          </button>
+
+          <button class="btn btn-primary open-add-tx-modal">
+            <i class="fa-solid fa-plus"></i> <span style="display: inline;">Add Transaction</span>
+          </button>
+
+          <div class="user-profile-badge">
+            <div class="user-avatar user-avatar-initials">AJ</div>
+            <span class="user-name-display" style="font-size: 0.875rem; font-weight: 600;">Alex</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Views -->
+      <main class="content-area">
+        
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-pane active">
+          <!-- Financial Metrics -->
+          <div class="metrics-grid">
+            <div class="glass-card metric-card">
+              <div class="metric-header">
+                <span class="metric-title">Total Balance</span>
+                <div class="metric-icon balance-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+              </div>
+              <div id="metricBalance" class="metric-value">$0.00</div>
+              <div class="metric-sub">Net available liquid capital</div>
+            </div>
+
+            <div class="glass-card metric-card income-card">
+              <div class="metric-header">
+                <span class="metric-title">Total Income</span>
+                <div class="metric-icon income-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+              </div>
+              <div id="metricIncome" class="metric-value" style="color: var(--income-color);">$0.00</div>
+              <div class="metric-sub">Total earned revenues</div>
+            </div>
+
+            <div class="glass-card metric-card expense-card">
+              <div class="metric-header">
+                <span class="metric-title">Total Expenses</span>
+                <div class="metric-icon expense-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+              </div>
+              <div id="metricExpense" class="metric-value" style="color: var(--expense-color);">$0.00</div>
+              <div class="metric-sub">Total outgoing expenditures</div>
+            </div>
+
+            <div class="glass-card metric-card savings-card">
+              <div class="metric-header">
+                <span class="metric-title">Savings Rate</span>
+                <div class="metric-icon savings-icon"><i class="fa-solid fa-vault"></i></div>
+              </div>
+              <div id="metricSavingsRate" class="metric-value" style="color: #3b82f6;">0%</div>
+              <div class="metric-sub">Income retained as savings</div>
+            </div>
+          </div>
+
+          <!-- Split Dashboard View -->
+          <div class="dashboard-split">
+            <!-- Left: Recent Activity -->
+            <div class="glass-card">
+              <div class="section-header">
+                <h3>Recent Transactions</h3>
+                <button class="btn btn-secondary btn-sm" onclick="document.querySelector('[data-tab=transactions]').click()">View All</button>
+              </div>
+              <div id="recentTxList">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Right: Quick Tips & Actions -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <div class="glass-card" style="background: var(--primary-gradient); color: #fff;">
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #fff;"><i class="fa-solid fa-lightbulb"></i> Smart Financial Tip</h4>
+                <p style="font-size: 0.875rem; opacity: 0.9;">Update your salary whenever you receive a salary hike! Download Excel (.xlsx) statements anytime for your records.</p>
+              </div>
+
+              <div class="glass-card">
+                <h4 style="font-size: 1rem; margin-bottom: 1rem;"><i class="fa-solid fa-bolt"></i> Quick Actions</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                  <button class="btn btn-primary btn-full" onclick="App.openQuickSalaryModal()">
+                    <i class="fa-solid fa-briefcase"></i> Record / Edit Salary Hike
+                  </button>
+                  <button class="btn btn-secondary btn-full open-add-tx-modal">
+                    <i class="fa-solid fa-circle-plus"></i> Record Income / Expense
+                  </button>
+                  <button class="btn btn-secondary btn-full" id="exportExcelBtn">
+                    <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> Download Excel Statement (.xlsx)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TRANSACTIONS TRACKER -->
+        <section id="tab-transactions" class="tab-pane">
+          <div class="section-header">
+            <div>
+              <h3>Income & Expense Tracker</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Manage, edit, filter, and review all your financial records</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary" id="exportExcelBtnTable">
+                <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> Export Excel (.xlsx)
+              </button>
+              <button class="btn btn-primary open-add-tx-modal">
+                <i class="fa-solid fa-plus"></i> Add New Record
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="glass-card filter-bar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="txSearchInput" class="form-control" placeholder="Search by title or note...">
+            </div>
+
+            <div class="filter-controls">
+              <select id="txTypeFilter" class="form-control">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expenses Only</option>
+              </select>
+
+              <select id="txCategoryFilter" class="form-control">
+                <option value="all">All Categories</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Investments">Investments</option>
+                <option value="Food & Dining">Food & Dining</option>
+                <option value="Housing & Utilities">Housing & Utilities</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health & Medical">Health & Medical</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transactions Data Table -->
+          <div class="glass-card" style="padding: 0; overflow: hidden;">
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Title & Notes</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: BUDGET PLANNER -->
+        <section id="tab-budget" class="tab-pane">
+          <div class="section-header">
+            <div>
+              <h3>Monthly Budget Management</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Set and edit spending limits per category to keep control of your expenses</p>
+            </div>
+          </div>
+
+          <div id="budgetGridContainer" class="budget-grid">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- TAB 4: REPORTS & ANALYTICS -->
+        <section id="tab-reports" class="tab-pane">
+          <div class="section-header">
+            <div>
+              <h3>Financial Reports & Analytics</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Visual Breakdown of your cashflow and category expenses</p>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="glass-card chart-card">
+              <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-chart-pie"></i> Expense Breakdown by Category</h4>
+              <div class="chart-container">
+                <canvas id="expenseCategoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-chart-column"></i> Monthly Cashflow Trends</h4>
+              <div class="chart-container">
+                <canvas id="cashflowTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROFILE & SETTINGS -->
+        <section id="tab-profile" class="tab-pane">
+          <div class="section-header">
+            <div>
+              <h3>Account Profile & Preferences</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Manage your user credentials, active currency, and data options</p>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <!-- Profile Avatar Box -->
+            <div class="glass-card profile-avatar-card">
+              <div class="profile-avatar-large user-avatar-initials">AJ</div>
+              <div>
+                <h3 class="user-name-display">Alex Johnson</h3>
+                <p class="user-email-display" style="font-size: 0.85rem; color: var(--text-muted);">alex@example.com</p>
+              </div>
+              <div class="badge badge-income"><i class="fa-solid fa-shield-check"></i> Account Verified</div>
+            </div>
+
+            <!-- Profile & System Settings Form -->
+            <div class="glass-card">
+              <form id="profileForm" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <h4>Personal Details</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="form-group">
+                    <label for="profName">Full Name</label>
+                    <input type="text" id="profName" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="profEmail">Email Address</label>
+                    <input type="email" id="profEmail" class="form-control" required>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="form-group">
+                    <label for="profCurrentPass">Current Password</label>
+                    <input type="password" id="profCurrentPass" class="form-control" placeholder="Required to save changes">
+                  </div>
+                  <div class="form-group">
+                    <label for="profNewPass">New Password (Optional)</label>
+                    <input type="password" id="profNewPass" class="form-control" placeholder="Leave blank to keep same">
+                  </div>
+                </div>
+
+                <hr style="border: none; border-top: var(--glass-border); margin: 0.5rem 0;">
+
+                <h4>System Preferences</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="form-group">
+                    <label for="currencySelect"><i class="fa-solid fa-coins"></i> Preferred Currency</label>
+                    <select id="currencySelect" class="form-control">
+                      <option value="USD">US Dollar ($)</option>
+                      <option value="EUR">Euro (€)</option>
+                      <option value="GBP">British Pound (£)</option>
+                      <option value="INR">Indian Rupee (₹)</option>
+                      <option value="CAD">Canadian Dollar (C$)</option>
+                      <option value="AUD">Australian Dollar (A$)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+                  </button>
+                  <button type="button" id="loadSampleBtn" class="btn btn-secondary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Load Sample Data
+                  </button>
+                  <button type="button" id="resetDataBtn" class="btn btn-danger">
+                    <i class="fa-solid fa-rotate-left"></i> Clear All My Data
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ADD / EDIT TRANSACTION MODAL -->
+  <div id="txModal" class="modal-overlay">
+    <div class="glass-card modal-content">
+      <div class="modal-header">
+        <h3 id="txModalTitle">Add New Transaction</h3>
+        <button id="closeTxModal" class="close-modal-btn" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="transactionForm">
+        <div class="form-group">
+          <label for="txTitle">Title / Description</label>
+          <input type="text" id="txTitle" class="form-control" placeholder="e.g. Monthly Salary / Supermarket Grocery" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="txAmount">Amount</label>
+            <input type="number" id="txAmount" class="form-control" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+
+          <div class="form-group">
+            <label for="txType">Transaction Type</label>
+            <select id="txType" class="form-control">
+              <option value="income">Income (+)</option>
+              <option value="expense" selected>Expense (-)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="txCategory">Category</label>
+            <select id="txCategory" class="form-control">
+              <option value="Salary">Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Investments">Investments</option>
+              <option value="Food & Dining" selected>Food & Dining</option>
+              <option value="Housing & Utilities">Housing & Utilities</option>
+              <option value="Transportation">Transportation</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health & Medical">Health & Medical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="txDate">Date</label>
+            <input type="date" id="txDate" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txNotes">Notes / Additional Info (e.g. Salary Hike)</label>
+          <input type="text" id="txNotes" class="form-control" placeholder="e.g. Salary Hike / Direct Deposit">
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="App.closeTransactionModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT BUDGET MODAL -->
+  <div id="budgetModal" class="modal-overlay">
+    <div class="glass-card modal-content">
+      <div class="modal-header">
+        <h3>Edit Category Budget Limit</h3>
+        <button id="closeBudgetModal" class="close-modal-btn" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="budgetForm">
+        <input type="hidden" id="budgetCategoryName">
+        
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="budgetCategoryDisplay" class="form-control" readonly style="opacity: 0.7;">
+        </div>
+
+        <div class="form-group">
+          <label for="budgetLimitInput">Monthly Spending Limit</label>
+          <input type="number" id="budgetLimitInput" class="form-control" step="1" min="1" placeholder="Enter new limit" required>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" onclick="App.closeBudgetModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Update Budget Limit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

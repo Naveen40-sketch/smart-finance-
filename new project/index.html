@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Personal Finance Management System | Login & Register</title>
+  <meta name="description" content="Take total control of your personal finances with smart income and expense tracking, category budgets, interactive reports, and local data privacy.">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-auth">
+
+  <div class="auth-page">
+    <!-- Header -->
+    <header class="auth-header">
+      <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="brand-logo">
+          <i class="fa-solid fa-wallet"></i>
+          <span>FinancePulse</span>
+        </div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);">
+          <i class="fa-solid fa-shield-halved" style="color: var(--income-color);"></i> 100% Local Privacy
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hero & Auth Section -->
+    <section class="auth-hero-section">
+      <div class="container">
+        <div class="auth-grid">
+          
+          <!-- Hero Information -->
+          <div class="hero-text">
+            <h1>Master Your Money with Intelligence</h1>
+            <p>Track your income and expenses, plan category budgets, analyze monthly cashflow trends, and reach your savings goals effortless in real-time.</p>
+            
+            <div class="hero-features">
+              <div class="feature-pill">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Category Analytics</span>
+              </div>
+              <div class="feature-pill">
+                <i class="fa-solid fa-piggy-bank"></i>
+                <span>Smart Budget Caps</span>
+              </div>
+              <div class="feature-pill">
+                <i class="fa-solid fa-globe"></i>
+                <span>Multi-Currency ($ € ₹ £)</span>
+              </div>
+              <div class="feature-pill">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>CSV Export & Backup</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auth Form Card -->
+          <div class="glass-card auth-card">
+            <div class="auth-tabs">
+              <button class="auth-tab-btn active" data-form="login">Sign In</button>
+              <button class="auth-tab-btn" data-form="register">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active" novalidate>
+              <div class="form-group">
+                <label for="loginEmail"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                <input type="email" id="loginEmail" class="form-control" placeholder="alex@example.com" value="alex@example.com" required>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" value="password123" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem;">
+                Sign In to Dashboard <i class="fa-solid fa-arrow-right"></i>
+              </button>
+
+              <div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-input); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> <strong>Demo Account:</strong> alex@example.com / password123
+              </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" novalidate>
+              <div class="form-group">
+                <label for="regName"><i class="fa-regular fa-user"></i> Full Name</label>
+                <input type="text" id="regName" class="form-control" placeholder="Alex Johnson" required>
+              </div>
+
+              <div class="form-group">
+                <label for="regEmail"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" required>
+              </div>
+
+              <div class="form-group">
+                <label for="regPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="regPassword" class="form-control" placeholder="Min. 6 characters" required>
+              </div>
+
+              <div class="form-group">
+                <label for="regConfirmPassword"><i class="fa-solid fa-shield"></i> Confirm Password</label>
+                <input type="password" id="regConfirmPassword" class="form-control" placeholder="Repeat password" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem;">
+                Create Free Account <i class="fa-solid fa-user-plus"></i>
+              </button>
+            </form>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
